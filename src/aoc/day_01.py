@@ -3,7 +3,7 @@ from elf import get_puzzle_input
 
 YEAR = 2026
 DAY = 1
-USE_SAMPLE = False
+USE_SAMPLE = True
 
 # }}}
 
@@ -47,8 +47,8 @@ data = [int(x) for x in lines]
 # }}}
 # }}}
 
-# %% Part 1
-def solve_part1(data):
+
+def get_sorted_keys(data, reverse=True):
     counts: dict[int, int] = {}
 
     for num in data:
@@ -58,11 +58,14 @@ def solve_part1(data):
 
     sorted_counts = {}
 
-    for key in sorted(counts, key=counts.get, reverse=True):
+    for key in sorted(counts, key=counts.get, reverse=reverse):
         sorted_counts[key] = counts[key]
 
-    keys = list(sorted_counts.keys())
+    return list(sorted_counts.keys())
 
+# %% Part 1
+def solve_part1(data):
+    keys = get_sorted_keys(data, reverse=True)
     return keys[0] * keys[1] * keys[2]
 
 part1_answer = solve_part1(data)
@@ -75,11 +78,15 @@ print("Part 1:", part1_answer)
 
 # %% Part 2
 def solve_part2(data):
-    # Implement your solution, reusing the parsed data where helpful.
-    return None
+    keys = get_sorted_keys(data, reverse=False)
+    return keys[0] * keys[1] * keys[2]
 
 
 part2_answer = solve_part2(data)
+
+if USE_SAMPLE:
+    assert part2_answer == 193050
+
 print("Part 2:", part2_answer)
 
 # vim: foldmethod=marker
