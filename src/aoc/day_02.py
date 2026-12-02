@@ -63,9 +63,9 @@ def solve_part2(data: list[str]):
         available_moves[step] += 1
 
     total_steps = 0
-    current = 'r'
+    current = "r"
 
-    next_most_expensive_move = 'r'
+    next_most_expensive_move = "r"
     while len(available_moves) > 0:
         if next_most_expensive_move not in available_moves:
             biggest_next_move = -1

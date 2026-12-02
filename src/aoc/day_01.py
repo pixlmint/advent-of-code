@@ -63,10 +63,12 @@ def get_sorted_keys(data, reverse=True):
 
     return list(sorted_counts.keys())
 
+
 # %% Part 1
 def solve_part1(data):
     keys = get_sorted_keys(data, reverse=True)
     return keys[0] * keys[1] * keys[2]
+
 
 part1_answer = solve_part1(data)
 
