@@ -14,25 +14,17 @@ data = list(lines[0])
 # }}}
 
 
-def get_waypoints(curr):
-    if curr == "r":
-        return "oygbvr"
-    if curr == "o":
-        return "ygbvro"
-    if curr == "y":
-        return "gbvroy"
-    if curr == "g":
-        return "bvroyg"
-    if curr == "b":
-        return "vroygb"
-    if curr == "v":
-        return "roygbv"
+WAYPOINTS = list("roygbv" * 2)
 
 
-def count_steps(target: str, current: str):
-    for steps, tmp_current in enumerate(list(get_waypoints(current))):
-        if target == tmp_current:
-            return steps + 1
+def count_steps(current: str, target: str):
+    current_index = WAYPOINTS.index(current)
+    return WAYPOINTS.index(target, current_index + 1) - current_index
+
+
+assert count_steps("r", "r") == 6
+assert count_steps("o", "r") == 5
+assert count_steps("b", "r") == 2
 
 
 def solve_part1(data: list[str]):
@@ -40,7 +32,7 @@ def solve_part1(data: list[str]):
     current = "r"
 
     for target in data:
-        steps += count_steps(target, current)
+        steps += count_steps(current, target)
         current = target
 
     return steps
