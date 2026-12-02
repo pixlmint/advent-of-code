@@ -3,20 +3,45 @@ from elf import get_puzzle_input
 
 YEAR = 2026
 DAY = 2
-USE_SAMPLE = True
+USE_SAMPLE = False
 
 sample = """obbvb""".strip()
 
 raw = sample if USE_SAMPLE else get_puzzle_input(YEAR, DAY)
 lines = raw.splitlines()
 
-data = [int(x) for x in lines]
+data = list(lines[0])
 # }}}
 
 
-# %% Part 1
-def solve_part1(data):
-    pass
+def get_waypoints(curr):
+    if curr == "r":
+        return "oygbvr"
+    if curr == "o":
+        return "ygbvro"
+    if curr == "y":
+        return "gbvroy"
+    if curr == "g":
+        return "bvroyg"
+    if curr == "b":
+        return "vroygb"
+    if curr == "v":
+        return "roygbv"
+
+
+def solve_part1(data: list[str]):
+    steps = 0
+    current = "r"
+
+    for target in data:
+        for tmp_current in list(get_waypoints(current)):
+            steps += 1
+            if target == tmp_current:
+                current = target
+                break
+
+    return steps
+
 
 part1_answer = solve_part1(data)
 
@@ -26,7 +51,6 @@ if USE_SAMPLE:
 print("Part 1:", part1_answer)
 
 
-# %% Part 2
 def solve_part2(data):
     pass
 
