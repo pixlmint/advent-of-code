@@ -7,6 +7,9 @@ DAY = 3
 data = get_puzzle_input(YEAR, DAY)
 # }}}
 
+# Part 1 Duration: 22.0487117767334 ms
+# Part 2 Duration: 1189.2576217651367 ms
+
 import math
 from dataclasses import dataclass
 
@@ -141,10 +144,14 @@ def solve_part2(data):
 
 
 if __name__ == "__main__":
-    part1_answer = solve_part1(data)
-    print("Part 1:", part1_answer)
+    import time
 
+    s = time.time()
+    part1_answer = solve_part1(data)
+    print("Part 1:", part1_answer, "Duration:", (time.time() - s) * 1e3, "ms")
+
+    s = time.time()
     part2_answer = solve_part2(data)
-    print("Part 2:", part2_answer)
+    print("Part 2:", part2_answer, "Duration:", (time.time() - s) * 1e3, "ms")
 
 # vim: foldmethod=marker
