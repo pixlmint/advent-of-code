@@ -1,13 +1,19 @@
+import numpy as np
+
 from aoc.day_03 import (
     Point,
     TreeMap,
     are_points_on_line,
     calculate_distance,
+    calculate_perpendicular_point,
     detect_squares,
+    find_top_right_corner_candidates,
     read_tree_map,
 )
 
-SAMPLES: list[tuple[str, int]] = [
+# {{{ Samples
+# {{{ Part 1
+SAMPLES_PART_1: list[tuple[str, int]] = [
     (
         """
 #...#
@@ -110,26 +116,112 @@ SAMPLES: list[tuple[str, int]] = [
         30,
     ),
 ]
+# }}}
+
+# {{{ Part 2
+SAMPLES_PART_2 = [
+    (
+        """
+#...#
+.....
+.....
+.....
+#...#
+""",
+        1,
+    ),
+    (
+        """
+.#...
+....#
+.....
+#....
+...#.
+""",
+        1,
+    ),
+    (
+        """
+..#..
+.....
+#...#
+.....
+..#..
+""",
+        1,
+    ),
+    (
+        """
+....#..
+.......
+#......
+.......
+......#
+.......
+..#....
+""",
+        1,
+    ),
+    (
+        """
+#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#
+""",
+        6,
+    ),
+    (
+        """
+..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..
+""",
+        6,
+    ),
+    (
+        """
+#.###
+.##.#
+##.##
+.#.#.
+.##.#
+""",
+        5,
+    ),
+    (
+        """
+#######
+#######
+#######
+#######
+#######
+#######
+#######
+""",
+        196,
+    ),
+]
+# }}}
+# }}}
 
 
 def test_read_tree_map_basic():
-    map, _ = SAMPLES[0]
+    map, _ = SAMPLES_PART_1[0]
 
     grid = read_tree_map(map)
 
-    assert isinstance(grid, TreeMap)
-    assert len(grid.trees) == 4
-
-
-def test_read_tree_map_points():
-    map, _ = SAMPLES[1]
-    grid = read_tree_map(map)
-
-    assert len(grid.trees) == 4
-    assert grid.trees[0].x == 0 and grid.trees[0].y == 1
-    assert grid.trees[1].x == 0 and grid.trees[1].y == 4
-    assert grid.trees[2].x == 3 and grid.trees[2].y == 1
-    assert grid.trees[3].x == 3 and grid.trees[3].y == 4
+    assert isinstance(grid, np.ndarray)
+    assert grid[0][0] == 1
+    assert grid[0][1] == 0
+    assert grid.sum() == 4
 
 
 def test_are_points_on_line():
@@ -152,6 +244,58 @@ def test_has_tree_at():
     assert not grid.has_tree_at(Point(-1, 1))
 
 
+def test_find_top_right_corner_candidates():
+    grid = read_tree_map(SAMPLES_PART_1[0][0])
+
+    candidates = find_top_right_corner_candidates(
+        Point(0, 0), grid, with_rotation=False
+    )
+
+    assert len(candidates) == 1
+    assert candidates[0] == Point(4, 0)
+
+
+def test_find_top_right_corner_candidates_with_rotation_basic():
+    grid = read_tree_map(SAMPLES_PART_1[0][0])
+
+    candidates = find_top_right_corner_candidates(Point(0, 0), grid, with_rotation=True)
+
+    assert len(candidates) == 2
+    assert candidates[0] == Point(4, 0)
+    assert candidates[1] == Point(4, 4)
+
+
+def test_find_top_right_corner_candidates_part1_sample2():
+    sample = """
+.#..#
+.....
+.....
+.#..#
+.....
+    """
+    grid = read_tree_map(sample)
+    c = find_top_right_corner_candidates(Point(1, 0), grid)
+    assert len(c) == 1
+    assert c[0] == Point(4, 0)
+
+
+def test_calculate_perpendicular_point():
+    # Basic, along x axis, find point on y axis
+    assert calculate_perpendicular_point(Point(0, 0), Point(1, 0)) == Point(0, 1)
+    assert calculate_perpendicular_point(Point(0, 0), Point(2, 0)) == Point(0, 2)
+
+    # Anticlockwise
+    assert calculate_perpendicular_point(
+        Point(2, 0), Point(0, 0), clockwise=False
+    ) == Point(2, 2)
+
+    # Advanced, with rotation
+    assert calculate_perpendicular_point(Point(1, 0), Point(4, 1)) == Point(0, 3)
+
+    # Failing (Part 1 Sample 2)
+    assert calculate_perpendicular_point(Point(1, 0), Point(4, 0)) == Point(1, 3)
+
+
 def print_squares(squares: list[tuple[Point, Point, Point, Point]]):
     grid: list[list[str]] = []
     col_count = 0
@@ -170,9 +314,22 @@ def print_squares(squares: list[tuple[Point, Point, Point, Point]]):
         print("".join(line))
 
 
-def test_detect_squares():
-    for sample_index, (map, num_squares) in enumerate(SAMPLES):
-        squares = detect_squares(read_tree_map(map))
+def test_detect_squares_part1():
+    for sample_index, (map, num_squares) in enumerate(SAMPLES_PART_1):
+        grid = read_tree_map(map)
+        squares = detect_squares(grid, with_rotation=False)
         print(sample_index)
         print_squares(squares)
         assert len(squares) == num_squares
+
+
+def test_detect_squares_part2():
+    for sample_index, (map, num_squares) in enumerate(SAMPLES_PART_2):
+        grid = read_tree_map(map)
+        squares = detect_squares(grid, with_rotation=True)
+        print(sample_index)
+        print_squares(squares)
+        assert len(squares) == num_squares
+
+
+# vim: foldmethod=marker

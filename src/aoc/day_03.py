@@ -3,23 +3,14 @@ from elf import get_puzzle_input
 
 YEAR = 2026
 DAY = 3
-USE_SAMPLE = False
 
-sample = """
-#...#
-.....
-.....
-.....
-#...#
-""".strip()
-
-raw = sample if USE_SAMPLE else get_puzzle_input(YEAR, DAY)
-
-data = raw
+data = get_puzzle_input(YEAR, DAY)
 # }}}
 
 import math
 from dataclasses import dataclass
+
+import numpy as np
 
 TREE_CHAR = "#"
 
@@ -41,15 +32,15 @@ class TreeMap:
         return False
 
 
-def read_tree_map(map: str) -> TreeMap:
+def read_tree_map(map: str) -> np.ndarray:
     lines = [list(l) for l in map.strip().splitlines()]
 
-    grid = TreeMap([])
+    grid = np.zeros((len(lines), len(lines[0])), dtype=np.int32)
 
     for x, line in enumerate(lines):
         for y, cell in enumerate(line):
             if cell == TREE_CHAR:
-                grid.trees.append(Point(x, y))
+                grid[x][y] = 1
     return grid
 
 
@@ -61,7 +52,38 @@ def calculate_distance(a: Point, b: Point) -> float:
     return math.sqrt(pow(a.x - b.x, 2) + pow(a.y - b.y, 2))
 
 
-def detect_squares(grid: TreeMap) -> list[tuple[Point, Point, Point, Point]]:
+def calculate_perpendicular_point(A: Point, B: Point, *, clockwise=True) -> Point:
+    dx = B.x - A.x
+    dy = B.y - A.y
+
+    if clockwise:
+        return Point(A.x - dy, A.y + dx)
+    else:
+        return Point(A.x + dy, A.y - dx)
+
+
+def find_top_right_corner_candidates(
+    top_left: Point, grid: np.ndarray, *, with_rotation=False
+) -> list[Point]:
+    candidates: list[Point] = []
+    if not with_rotation:
+        search_grid = grid[top_left.y : top_left.y + 1, top_left.x + 1 :]
+    else:
+        search_grid = grid[top_left.y :, top_left.x + 1 :]
+
+    for y, row in enumerate(search_grid):
+        for x, cell in enumerate(row):
+            if cell == 0:
+                continue
+
+            candidates.append(Point(top_left.x + x + 1, top_left.y + y))
+
+    return candidates
+
+
+def detect_squares(
+    grid: np.ndarray, *, with_rotation=False
+) -> list[tuple[Point, Point, Point, Point]]:
     squares = []
     checked_combinations: list[str] = []
 
@@ -77,46 +99,52 @@ def detect_squares(grid: TreeMap) -> list[tuple[Point, Point, Point, Point]]:
     def mark_checked(a: int, b: int):
         checked_combinations.append(index_key(a, b))
 
-    for i, point in enumerate(grid.trees):
-        for j, other_point in enumerate(grid.trees):
-            if i == j or already_checked(i, j) or point.x != other_point.x:
-                continue
-            distance = calculate_distance(point, other_point)
+    def has_tree_at(p: Point, grid: np.ndarray) -> bool:
+        if p.x > grid.shape[1] - 1 or p.y > grid.shape[0] - 1:
+            return False
+        if p.x < 0 or p.y < 0:
+            return False
+        return grid[p.y][p.x] == 1
 
-            bl = Point(int(point.x + distance), point.y)
-            br = Point(int(other_point.x + distance), other_point.y)
-            if grid.has_tree_at(bl) and grid.has_tree_at(br):
-                squares.append((point, other_point, bl, br))
-            mark_checked(i, j)
+    for y, row in enumerate(grid):
+        for x, cell in enumerate(row):
+            if cell == 0:
+                continue
+            candidates = find_top_right_corner_candidates(
+                Point(x, y), grid, with_rotation=with_rotation
+            )
+
+            if len(candidates) > 0:
+                for candidate in candidates:
+                    bl = calculate_perpendicular_point(Point(x, y), candidate)
+                    br = calculate_perpendicular_point(
+                        candidate, Point(x, y), clockwise=False
+                    )
+                    if has_tree_at(bl, grid) and has_tree_at(br, grid):
+                        squares.append((Point(x, y), candidate, bl, br))
 
     return squares
 
 
 def solve_part1(data):
     grid = read_tree_map(data)
-    print(grid)
     squares = detect_squares(grid)
 
     return len(squares)
 
 
-def solve_part2(data: list[str]):
-    pass
+def solve_part2(data):
+    grid = read_tree_map(data)
+    squares = detect_squares(grid, with_rotation=True)
+
+    return len(squares)
 
 
 if __name__ == "__main__":
     part1_answer = solve_part1(data)
-
-    if USE_SAMPLE:
-        assert part1_answer == 16
-
     print("Part 1:", part1_answer)
 
     part2_answer = solve_part2(data)
-
-    if USE_SAMPLE:
-        assert part2_answer == 32
-
     print("Part 2:", part2_answer)
 
 # vim: foldmethod=marker
