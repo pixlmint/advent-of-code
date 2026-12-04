@@ -2,8 +2,6 @@ import numpy as np
 
 from aoc.day_03 import (
     Point,
-    TreeMap,
-    are_points_on_line,
     calculate_distance,
     calculate_perpendicular_point,
     detect_squares,
@@ -224,24 +222,10 @@ def test_read_tree_map_basic():
     assert grid.sum() == 4
 
 
-def test_are_points_on_line():
-    assert are_points_on_line(Point(0, 0), Point(0, 1))
-    assert not are_points_on_line(Point(0, 0), Point(1, 1))
-
-
 def test_calculate_distance():
     assert calculate_distance(Point(0, 0), Point(0, 1)) == 1
     assert round(calculate_distance(Point(0, 0), Point(2, 2)), 1) == 2.8
     assert calculate_distance(Point(0, 0), Point(0, 4)) == 4
-
-
-def test_has_tree_at():
-    grid = TreeMap([Point(0, 0)])
-
-    assert grid.has_tree_at(Point(0, 0))
-    assert not grid.has_tree_at(Point(0, 1))
-    assert not grid.has_tree_at(Point(1, 1))
-    assert not grid.has_tree_at(Point(-1, 1))
 
 
 def test_find_top_right_corner_candidates():

@@ -24,17 +24,6 @@ class Point:
     y: int
 
 
-@dataclass
-class TreeMap:
-    trees: list[Point]
-
-    def has_tree_at(self, p: Point) -> bool:
-        for point in self.trees:
-            if p.x == point.x and p.y == point.y:
-                return True
-        return False
-
-
 def read_tree_map(map: str) -> np.ndarray:
     lines = [list(l) for l in map.strip().splitlines()]
 
@@ -45,10 +34,6 @@ def read_tree_map(map: str) -> np.ndarray:
             if cell == TREE_CHAR:
                 grid[x][y] = 1
     return grid
-
-
-def are_points_on_line(a: Point, b: Point) -> bool:
-    return a.x == b.x or a.y == b.y
 
 
 def calculate_distance(a: Point, b: Point) -> float:
