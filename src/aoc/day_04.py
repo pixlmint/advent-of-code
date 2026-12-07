@@ -42,7 +42,7 @@ def solve_part1(data):
 
 
 def solve_part2(data):
-    pass
+    return calculate_cost("".join(data))
 
 
 if __name__ == "__main__":

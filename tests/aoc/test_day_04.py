@@ -26,93 +26,9 @@ SAMPLES_PART_1: list[tuple[str, str]] = [
 # {{{ Part 2
 SAMPLES_PART_2 = [
     (
-        """
-#...#
-.....
-.....
-.....
-#...#
-""",
-        1,
-    ),
-    (
-        """
-.#...
-....#
-.....
-#....
-...#.
-""",
-        1,
-    ),
-    (
-        """
-..#..
-.....
-#...#
-.....
-..#..
-""",
-        1,
-    ),
-    (
-        """
-....#..
-.......
-#......
-.......
-......#
-.......
-..#....
-""",
-        1,
-    ),
-    (
-        """
-#..#..#
-.......
-.......
-#..#..#
-.......
-.......
-#..#..#
-""",
-        6,
-    ),
-    (
-        """
-..#....
-....#..
-.#....#
-...#...
-#....#.
-..#....
-....#..
-""",
-        6,
-    ),
-    (
-        """
-#.###
-.##.#
-##.##
-.#.#.
-.##.#
-""",
-        5,
-    ),
-    (
-        """
-#######
-#######
-#######
-#######
-#######
-#######
-#######
-""",
-        196,
-    ),
+        "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r",
+        "rrovbrgogryybvro",
+    )
 ]
 # }}}
 # }}}
@@ -122,9 +38,14 @@ def test_read_barcode():
     assert read_barcode(SAMPLES_PART_1[1][0]) == [None, "r", "v"]
 
 
-def test_calculate_cost():
+def test_calculate_cost_part_1():
     for code, expected in SAMPLES_PART_1:
-        print(code)
+        parsed = read_barcode(code)
+        assert calculate_cost(parsed) == len(expected)
+
+
+def test_calculate_cost_part_2():
+    for code, expected in SAMPLES_PART_2:
         parsed = read_barcode(code)
         assert calculate_cost(parsed) == len(expected)
 
