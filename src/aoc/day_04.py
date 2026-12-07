@@ -10,40 +10,35 @@ data = raw.splitlines()
 # }}}
 
 
-LETTERS = list("roygbv")
-
-
 def read_barcode(code: str) -> list[str | None]:
     return [None if s == "?" else s for s in code]
 
 
-def fill_empty_slots(code: list[str | None]) -> list[list[str]]:
-    if len(code) == len([x for x in code if x is not None]):
-        return [code]  # ty: ignore[invalid-explicit-return]
-
-    candidate_matrix = {}
-
-    for i, letter in enumerate(code):
-        if letter is None:
-            candidate_matrix[i] = LETTERS
-        else:
-            candidate_matrix[i] = list(letter * len(LETTERS))
-
-    return [list(col) for col in zip(*candidate_matrix.values())]
-
-
-def find_cheapest_sequence(code: list[str | None] | str) -> str:
+def calculate_cost(code: list[str | None] | str) -> int:
     if isinstance(code, str):
         code = read_barcode(code)
-    sequence = ""
-    for letter in code:
-        if letter is not None:
-            sequence += letter
-    return sequence
+
+    for c in range(1, len(code) + 1):
+        tmp = list(code)
+        # print(tmp)
+        for i, char in enumerate(code):
+            # print(tmp, f"{i} % {c} = {i % c}", f"{char} ?= {tmp[i % c]}")
+            if char is not None and tmp[i % c] is not None and char != tmp[i % c]:
+                break
+            if char is not None:
+                tmp[i % c] = char
+
+        else:
+            return c
+
+    return len(code)
 
 
 def solve_part1(data):
-    pass
+    cost = 0
+    for line in data:
+        cost += calculate_cost(line)
+    return cost
 
 
 def solve_part2(data):

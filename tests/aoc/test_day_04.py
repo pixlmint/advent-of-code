@@ -1,4 +1,7 @@
-from aoc.day_04 import fill_empty_slots, find_cheapest_sequence, read_barcode
+from aoc.day_04 import (
+    calculate_cost,
+    read_barcode,
+)
 
 # {{{ Samples
 # {{{ Part 1
@@ -11,6 +14,12 @@ SAMPLES_PART_1: list[tuple[str, str]] = [
         "?rv",
         "vr",
     ),
+    ("o??v???y", "ovyvo"),
+    (
+        "??bg?v??",
+        "bvbg",
+    ),
+    ("??b?????", "b"),
 ]
 # }}}
 
@@ -113,35 +122,11 @@ def test_read_barcode():
     assert read_barcode(SAMPLES_PART_1[1][0]) == [None, "r", "v"]
 
 
-def test_fill_empty_slots():
-    # One slot to fill in
-    code = read_barcode("?rv")
-    filled = fill_empty_slots(code)
-    print(filled)
-    assert len(filled) == 6
-
-    # nothing to fill in
-    code = read_barcode("rgbrgbrgbr")
-    filled = fill_empty_slots(code)
-    print(filled)
-    assert len(filled) == 1
-
-    # 2 to fill in
-    code = read_barcode("?rv?")
-    filled = fill_empty_slots(code)
-    print(filled)
-    assert len(filled) == 12
-
-
-def test_find_cheapest_sequence_easy():
-    assert find_cheapest_sequence("rgb") == "rgb"
-
-
-def test_find_cheapest_sequence():
+def test_calculate_cost():
     for code, expected in SAMPLES_PART_1:
+        print(code)
         parsed = read_barcode(code)
-        sequence = find_cheapest_sequence(parsed)
-        assert sequence == expected
+        assert calculate_cost(parsed) == len(expected)
 
 
 # vim: foldmethod=marker
